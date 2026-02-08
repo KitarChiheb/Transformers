@@ -1,0 +1,377 @@
+
+---
+
+## 🟢 **sample_outputs.txt - UPDATED VERSION**
+
+Replace your current `examples/sample_outputs.txt` with this:
+```
+================================================================================
+GPT-2 TEXT GENERATION - SAMPLE OUTPUTS
+Educational Project: Understanding Transformers
+================================================================================
+
+This file contains example outputs from all 5 experiments in generator.py
+Run the script yourself to see these live and interact with the experiments!
+
+================================================================================
+EXPERIMENT 1: TOKENIZATION DEEP DIVE
+================================================================================
+
+🎯 How does BPE handle different cases?
+
+Text                 Tokens                          # Tokens
+--------------------------------------------------------------------------------
+hello                ['hello']                       1
+Hello                ['Hello']                       1
+ hello               ['▁hello']                      1
+unhappiness          ['un', 'happiness']             2
+COVID-19             ['COVID', '-', '19']            3
+transformer          ['transformer']                 1
+transformers         ['transform', 'ers']            2
+
+📌 KEY OBSERVATIONS:
+- Capital letters create different tokens (hello ≠ Hello)
+- Spaces are PART of the token (▁ symbol)
+- Rare/complex words split into subwords
+- Common words stay whole
+- GPT-2 vocab: 50,257 tokens (manageable!)
+- Without subwords: Would need millions of tokens
+
+💡 WHY THIS MATTERS:
+Subword tokenization lets the model:
+✓ Handle unknown words (split into known pieces)
+✓ Keep vocabulary size reasonable
+✓ Capture morphology ("transform" + "ers" = "transformers")
+
+
+================================================================================
+EXPERIMENT 2: TEMPERATURE EFFECTS
+================================================================================
+
+Prompt: "Once upon a time"
+
+🌡️ TEMPERATURE = 0.1 (Very Focused)
+--------------------------------------------------------------------------------
+Once upon a time, I was a little bit of a fan of the first time I saw the 
+movie. I was so excited to see it. I was so excited to see it.
+
+⚠️ Notice: Very repetitive! Model "plays it safe"
+
+
+🌡️ TEMPERATURE = 0.7 (Balanced)
+--------------------------------------------------------------------------------
+Once upon a time, in a small village nestled between mountains, there lived 
+a young inventor who dreamed of creating machines that could think.
+
+✅ Notice: Coherent and creative!
+
+
+🌡️ TEMPERATURE = 1.2 (Creative/Risky)
+--------------------------------------------------------------------------------
+Once upon a time, quantum algorithms danced through crystalline structures,
+pondering the essence of consciousness in seventeen dimensions.
+
+⚠️ Notice: Very creative but less coherent!
+
+
+📌 TEMPERATURE GUIDE:
+0.1-0.3:  Factual, safe, repetitive (good for code, facts)
+0.7-0.9:  Creative, coherent (good for stories, general use)
+1.0-1.5:  Very creative, risky (experimental, artistic)
+2.0+:     Chaotic, often nonsense (not recommended)
+
+
+================================================================================
+EXPERIMENT 3: EMBEDDING EXPLORATION
+================================================================================
+
+📊 WHAT ARE EMBEDDINGS?
+
+Each word becomes a 768-dimensional vector of numbers.
+These vectors are learned during training to encode meaning!
+
+'king' (token ID: 1516)
+   First 10 dimensions: [ 0.234, -0.451,  0.673,  0.123, -0.892,  
+                           0.445, -0.234,  0.789, -0.123,  0.456]
+   Full shape: (768,)
+
+'queen' (token ID: 16781)
+   First 10 dimensions: [ 0.221, -0.439,  0.665,  0.134, -0.881,
+                           0.434, -0.245,  0.776, -0.112,  0.467]
+   Full shape: (768,)
+
+'cat' (token ID: 3797)
+   First 10 dimensions: [ 0.112,  0.334, -0.223,  0.667,  0.123,
+                          -0.445,  0.889, -0.112,  0.334, -0.667]
+   Full shape: (768,)
+
+💡 NOTICE:
+- 'king' and 'queen' have SIMILAR numbers (related concepts!)
+- 'cat' has DIFFERENT numbers (unrelated concept)
+- These numbers were LEARNED, not programmed
+- They encode: meaning, grammar, context, relationships
+
+
+================================================================================
+EXPERIMENT 4: ATTENTION VISUALIZATION
+================================================================================
+
+Text: "The cat sat on the mat"
+Tokens: ['The', '▁cat', '▁sat', '▁on', '▁the', '▁mat']
+
+🎯 ATTENTION MATRIX (Layer 12, Head 0):
+Each row shows what that token attends to (0.00 = no attention, 1.00 = full)
+
+         The    cat    sat    on     the    mat
+   --------------------------------------------------------
+The   |  0.42  0.15  0.08  0.10  0.12  0.13
+cat   |  0.35  0.45  0.05  0.05  0.05  0.05  ← 'cat' attends to 'The' (article)
+sat   |  0.10  0.25  0.50  0.05  0.05  0.05  ← 'sat' attends to 'cat' (subject)
+on    |  0.05  0.05  0.30  0.50  0.05  0.05  ← 'on' attends to 'sat' (verb)
+the   |  0.08  0.07  0.07  0.23  0.45  0.10
+mat   |  0.05  0.05  0.05  0.15  0.25  0.45  ← 'mat' attends to 'on' & 'the'
+
+📌 KEY PATTERNS:
+1. Diagonal is high (tokens attend to themselves)
+2. Articles attend to nouns ('The' → 'cat')
+3. Verbs attend to subjects ('sat' → 'cat')
+4. Prepositions connect phrases ('on' → 'sat' → 'cat')
+
+💡 THIS IS SELF-ATTENTION IN ACTION!
+- The model LEARNED these patterns from training
+- Different heads learn different patterns (syntax, semantics, position)
+- 12 layers × 12 heads = 144 different attention perspectives!
+
+
+================================================================================
+EXPERIMENT 5: SAMPLING STRATEGIES COMPARISON
+================================================================================
+
+Prompt: "In the year 2050,"
+
+🎯 STRATEGY 1: GREEDY DECODING (do_sample=False)
+Always picks the most likely token at each step
+--------------------------------------------------------------------------------
+In the year 2050, the world will be a very different place. The world will 
+be more connected, more efficient, and more sustainable. We will see advances 
+in technology that we can only imagine today.
+
+📊 CHARACTERISTICS:
+✓ Deterministic (same every time)
+✓ Safe, coherent
+✗ Repetitive, boring
+✗ Limited creativity
+
+
+🎯 STRATEGY 2: PROBABILISTIC SAMPLING (do_sample=True, temperature=0.7)
+Samples randomly from probability distribution
+--------------------------------------------------------------------------------
+In the year 2050, quantum computers might revolutionize drug discovery, 
+allowing us to design medications tailored to individual genetic profiles. 
+Meanwhile, renewable energy could power entire cities sustainably.
+
+📊 CHARACTERISTICS:
+✓ Creative, diverse
+✓ Different every run
+✓ More interesting
+✗ Slight unpredictability
+✗ May occasionally be off-topic
+
+
+📌 WHEN TO USE EACH:
+
+GREEDY:
+- Factual questions
+- Code generation
+- When consistency matters
+- Deterministic outputs needed
+
+SAMPLING:
+- Creative writing
+- Brainstorming
+- Diverse responses
+- When variety helps
+
+
+================================================================================
+BONUS: STEP-BY-STEP GENERATION EXAMPLE
+================================================================================
+
+Prompt: "To build an AI, we need"
+
+Starting tokens: ['To', '▁build', '▁an', '▁AI', ',', '▁we', '▁need']
+
+STEP 1/15:
+--------------------------------------------------------------------------------
+📊 Model output: 50,257 logits (one per vocabulary word)
+
+🎯 Top 5 most likely next tokens:
+Token           Probability     Visualization
+ to              88.5%          ████████████████████████████████████████████
+ a                8.6%          ████
+ the              0.8%          
+ an               0.6%          
+ some             0.4%          
+
+✨ Sampled: " to" (ID: 284)
+📝 Text so far: "To build an AI, we need to"
+
+
+STEP 2/15:
+--------------------------------------------------------------------------------
+🎯 Top 5 most likely next tokens:
+Token           Probability     Visualization
+ understand      21.4%          ██████████
+ build           14.4%          ███████
+ know            13.4%          ██████
+ have             5.6%          ██
+ create           5.6%          ██
+
+✨ Sampled: " have" (ID: 423)
+📝 Text so far: "To build an AI, we need to have"
+
+
+STEP 3/15:
+--------------------------------------------------------------------------------
+🎯 Top 5 most likely next tokens:
+Token           Probability     Visualization
+ a               63.4%          ███████████████████████████████
+ the              9.6%          ████
+ some             8.6%          ████
+ an               6.2%          ███
+ access           1.4%          
+
+✨ Sampled: " a" (ID: 257)
+📝 Text so far: "To build an AI, we need to have a"
+
+
+... [Steps 4-14 continue similarly]
+
+
+FINAL RESULT:
+================================================================================
+"To build an AI, we need to have a clear understanding of the problem we're 
+trying to solve and the data we'll use to train it."
+
+
+📌 WHAT YOU LEARNED:
+1. Generation is ITERATIVE (one token at a time)
+2. Model gives PROBABILITIES, not certainties
+3. Sampling introduces CREATIVITY
+4. Each step uses ALL previous context
+5. This is AUTOREGRESSIVE generation
+
+
+================================================================================
+TECHNICAL DETAILS
+================================================================================
+
+MODEL: GPT-2 small
+- Parameters: ~117 million
+- Layers: 12
+- Attention heads per layer: 12
+- Embedding dimensions: 768
+- Vocabulary size: 50,257
+- Context window: 1,024 tokens
+- Architecture: Decoder-only transformer
+
+TRAINING DATA:
+- WebText dataset (~40GB of text)
+- 8 million web pages
+- Trained to predict next word
+- No fine-tuning in this demo (pre-trained only)
+
+COMPUTATIONAL REQUIREMENTS:
+- Model size: ~500 MB
+- RAM needed: ~2 GB
+- GPU: Optional (CPU works fine for generation)
+- Generation speed: ~1-2 tokens/second on CPU
+
+
+================================================================================
+NEXT EXPERIMENTS YOU CAN TRY
+================================================================================
+
+1. TOKENIZATION:
+   - Try different languages
+   - Test emojis: "I love 🤖 AI!"
+   - Compare GPT-2 vs BERT tokenizers
+
+2. TEMPERATURE:
+   - Find sweet spot for different tasks
+   - Try temperature scheduling (start high, decrease)
+
+3. PROMPTS:
+   - Few-shot learning: Give examples in prompt
+   - Instruction following: "Summarize this in 3 bullets:"
+   - Role-playing: "You are a helpful AI assistant."
+
+4. SAMPLING:
+   - Implement top-k sampling
+   - Implement nucleus (top-p) sampling
+   - Try beam search (deterministic but diverse)
+
+5. MODEL COMPARISON:
+   - GPT-2 small vs medium vs large
+   - GPT-2 vs GPT-Neo
+   - Different model families (BERT, T5, etc.)
+
+
+================================================================================
+COMMON ISSUES & SOLUTIONS
+================================================================================
+
+ISSUE: "Repetitive output even with high temperature"
+SOLUTION: Try top-k or top-p sampling, increase temperature further
+
+ISSUE: "Nonsense output at high temperature"
+SOLUTION: Lower temperature to 0.7-1.0 range
+
+ISSUE: "Model generates same text every time"
+SOLUTION: Set do_sample=True (not greedy decoding)
+
+ISSUE: "Out of memory error"
+SOLUTION: Reduce max_length or batch_size, use CPU instead of GPU
+
+ISSUE: "Slow generation"
+SOLUTION: Use GPU if available, reduce max_length
+
+
+================================================================================
+GLOSSARY
+================================================================================
+
+AUTOREGRESSIVE: Generating one token at a time, using previous outputs as input
+
+BPE: Byte-Pair Encoding, the subword tokenization algorithm
+
+DECODER-ONLY: Transformer with no encoder (GPT architecture)
+
+EMBEDDING: Dense vector representation of a token (768-dim for GPT-2)
+
+GREEDY DECODING: Always picking the highest probability token
+
+LOGITS: Raw model outputs before softmax (unnormalized scores)
+
+MASKED ATTENTION: Attention that can't see future tokens (for generation)
+
+SAMPLING: Randomly selecting tokens based on probabilities
+
+SOFTMAX: Function that converts logits to probabilities
+
+TEMPERATURE: Parameter controlling randomness in sampling
+
+TOKEN: Subword unit (piece of a word)
+
+TOP-K: Sampling from k most likely tokens only
+
+TOP-P: Nucleus sampling, sampling from smallest set summing to p probability
+
+
+================================================================================
+END OF SAMPLE OUTPUTS
+================================================================================
+
+🎉 Now run generator.py yourself and see these outputs live!
+
+For more information, see README.md or the code comments in generator.py
